@@ -287,6 +287,21 @@
             <label class="checkbox-btn"><input type="checkbox" name="fishTime" value="18-24" onchange="filterFishData()"> 18-24時</label>
           </div>
         </div>
+        <!-- 在「時段」那一排的 </div> 下方貼上這兩段 -->
+        <div class="filter-group">
+          <span class="filter-label">📍 水域：</span>
+          <div id="fishLocationOptions" class="filter-options"></div>
+        </div>
+        
+        <div class="filter-group">
+          <span class="filter-label">🐟 魚影：</span>
+          <div id="fishShadowOptions" class="filter-options">
+            <label class="checkbox-btn"><input type="checkbox" name="fishShadow" value="小" onchange="filterFishData()"> 小</label>
+            <label class="checkbox-btn"><input type="checkbox" name="fishShadow" value="中" onchange="filterFishData()"> 中</label>
+            <label class="checkbox-btn"><input type="checkbox" name="fishShadow" value="大" onchange="filterFishData()"> 大</label>
+            <label class="checkbox-btn"><input type="checkbox" name="fishShadow" value="特大" onchange="filterFishData()"> 特大</label>
+          </div>
+        </div>        
         <div class="quick-tools">
           <button class="btn-small" onclick="resetFishFilters()">🔄 清除所有勾選</button>
         </div>
