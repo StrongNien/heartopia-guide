@@ -21,6 +21,33 @@ function getCheckedValues(name) {
 }
 
 // --- 釣魚圖鑑邏輯 ---
+function renderFishLocationOptions(data) {
+  const locContainer = document.getElementById('fishLocationOptions');
+  if (!locContainer) return;
+
+  // 自動從 fishData.json 收集所有出現過的地點，去重並排序
+  const locSet = new Set();
+  data.forEach(fish => {
+    if (Array.isArray(fish.locations)) {
+      fish.locations.forEach(loc => {
+        if (loc && String(loc).trim() !== '') {
+          locSet.add(String(loc).trim());
+        }
+      });
+    }
+  });
+
+  const locations = Array.from(locSet);
+  if (locations.length === 0) {
+    locContainer.innerHTML = '';
+    return;
+  }
+
+  locContainer.innerHTML = locations
+    .map(loc => `<label class="checkbox-btn"><input type="checkbox" name="fishLocation" value="${loc}" onchange="filterFishData()"> ${loc}</label>`)
+    .join('');
+}
+
 async function initFishModule() {
   const levelContainer = document.getElementById('fishLevelOptions');
   if (levelContainer) {
@@ -33,6 +60,7 @@ async function initFishModule() {
   try {
     const res = await fetch('fishData.json');
     allFishData = await res.json();
+    renderFishLocationOptions(allFishData);
     renderFishCards(allFishData);
   } catch (e) {
     document.getElementById('fishStatusBar').innerText = '無法載入 fishData.json';
@@ -73,12 +101,14 @@ function renderFishCards(data) {
 function filterFishData() {
   const search = document.getElementById('fishSearchInput').value.toLowerCase();
   const levels = getCheckedValues('fishLevel');
+  const locations = getCheckedValues('fishLocation');
   const weathers = getCheckedValues('fishWeather');
   const times = getCheckedValues('fishTime');
 
   const filtered = allFishData.filter(fish => {
     const matchSearch = fish.name.toLowerCase().includes(search);
     const matchLevel = levels.length === 0 || levels.includes(fish.level.toString());
+    const matchLocation = locations.length === 0 || (Array.isArray(fish.locations) && locations.some(loc => fish.locations.includes(loc)));
     const matchTime = times.length === 0 || times.some(t => fish.time.includes(t));
 
     let matchWeather = true;
@@ -91,7 +121,7 @@ function filterFishData() {
         matchWeather = weathers.every(w => fish.weather.includes(w));
       }
     }
-    return matchSearch && matchLevel && matchTime && matchWeather;
+    return matchSearch && matchLevel && matchLocation && matchTime && matchWeather;
   });
   renderFishCards(filtered);
 }
